@@ -1,15 +1,23 @@
-# Tizandish Image Studio — v3.3.6 (stable main)
+# Image Studio | Browser-based Photo Editor & Background Tools
 
-> **Release status:** The documented Production release is v3.3.6. The v3.3.7 notes below describe subsequent AI/cache work, while **v3.4.0 is explicitly experimental and is not merged into `main` or promoted to Production**. Do not treat experimental API functionality as available in the live site without verifying the deployed commit and Vercel environment variables.
+> **Source status:** The current `main` HTML reports the v3.4.0 self-test and includes the optional same-origin viewpoint API. The Vercel deployment's active commit and provider environment variables have not been independently verified here. Treat live AI editing as unavailable until the deployed `/api/viewpoint` status check confirms it is configured and a real provider request succeeds.
 
 ویرایشگر و مبدل تصویر فارسی و واکنش‌گرا؛ پردازش تصویر در مرورگر.
+
+
+## Quick links
+
+- **Live site URL configured on the repository:** [tizandish-image-studio.vercel.app](https://tizandish-image-studio.vercel.app)
+- **Repository:** [image_cutter](https://github.com/arashrajabifar1-tech/image_cutter)
+- **Browser regression:** [GitHub Actions](https://github.com/arashrajabifar1-tech/image_cutter/actions/workflows/browser-regression.yml)
+- **Experimental API tests:** [v3.4 regression workflow](https://github.com/arashrajabifar1-tech/image_cutter/actions/workflows/v3.4-regression.yml)
 
 ## Project at a glance
 
 - **Primary use:** browser-based image editing, conversion, cropping and background processing.
 - **Interface:** Persian-first, responsive layout with light/dark themes.
-- **Deployment:** static frontend on Vercel; optional server-side viewpoint API exists only in the experimental v3.4.0 work.
-- **Repository:** [arashrajabifar1-tech/tizandish-image-studio](https://github.com/arashrajabifar1-tech/tizandish-image-studio)
+- **Deployment:** browser-based frontend on Vercel; `api/viewpoint.js` provides an optional server-side image-editing endpoint when its environment variables are configured.
+- **Repository:** [arashrajabifar1-tech/image_cutter](https://github.com/arashrajabifar1-tech/image_cutter)
 
 ## Stable / experimental boundary
 
@@ -17,7 +25,7 @@
 |---|---|---|
 | v3.3.6 | Documented Production baseline | Do not assume later experimental API features are deployed |
 | v3.3.7 | Follow-up AI/cache work documented below | Hardware/browser dependent |
-| v3.4.0 | Experimental | Not merged into `main` or promoted to Production |
+| v3.4.0 | Code path present in `main` | Provider execution remains deployment-config dependent; live behavior is not inferred from source alone |
 
 ## Security and deployment notes
 
