@@ -1,23 +1,47 @@
-name: v3.4.0 regression suite
+name: Image Studio API and v3.4 regression
+
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'api/**'
+      - 'tests/**'
+      - 'index.html'
+      - 'vercel.json'
+      - '.github/workflows/v3.4-regression.yml'
   pull_request:
     branches: [main, perf/ai-webgpu-cache-fallback]
   workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: image-studio-v34-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   tests:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+
+      - name: Set up Node
+        uses: actions/setup-node@v5
         with:
-          node-version: 22
+          node-version: "22"
+
       - name: API unit tests
         run: node --test tests/viewpoint-api.test.cjs
+
       - name: HTML inline script syntax
         run: node tests/check-inline-script.cjs
-      - name: Install Playwright
+
+      - name: Install pinned Playwright
         run: |
-          npm install --no-save playwright
+          npm install --no-save playwright@1.56.1
           npx playwright install --with-deps chromium
+
       - name: Mobile browser regression
         run: node tests/browser-v3.4.mjs
