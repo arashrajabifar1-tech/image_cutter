@@ -35,6 +35,10 @@
 - A configured API endpoint, a successful mock test, and a real provider inference are three different verification levels; report them separately.
 - The in-memory rate limit described in the experimental API notes is best-effort per function instance, not a global quota.
 
+## License and asset rights
+
+No explicit repository license is currently declared. Public visibility does not automatically grant permission to reuse or redistribute the application, support artwork, fonts or third-party model assets. Choose a license only after confirming ownership and the terms of every included dependency and asset.
+
 ## امکانات نسخه 3.3.0
 - انتخابگر حالت AI و کلاسیک از کارت‌های مستطیلی بزرگ به نوار انتخاب جمع‌وجور و کپسولی تبدیل شد؛ توضیحات اضافی از نمای اصلی کنار رفت اما عملکرد هر دو حالت حفظ شده است.
 - نوار آبی ۳ پیکسلی در بالای صفحه با پیمایش کاربر به‌صورت زنده پر می‌شود؛ در ابتدای صفحه خالی و در انتهای صفحه کامل است.
