@@ -33,7 +33,7 @@ async function makePng(page, width, height, draw) {
 test('internal regression suite passes and reports the current release', async ({ page }) => {
   await openTestBuild(page);
   const report = await page.locator('#testReport').textContent();
-  expect(report).toContain('Self-test v3.3.6');
+  expect(report).toContain('Self-test v3.4.0');
   expect(report).toContain('حفظ شفافیت خروجی');
   expect(report).toContain('حفظ گوشهٔ انتهایی پس از کوچک‌سازی');
   expect(report).toContain('انتقال خودکار GPU به CPU');
