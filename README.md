@@ -1,6 +1,31 @@
-# Tizandish Image Studio — v3.3.6
+# Tizandish Image Studio — v3.3.6 (stable main)
+
+> **Release status:** The documented Production release is v3.3.6. The v3.3.7 notes below describe subsequent AI/cache work, while **v3.4.0 is explicitly experimental and is not merged into `main` or promoted to Production**. Do not treat experimental API functionality as available in the live site without verifying the deployed commit and Vercel environment variables.
 
 ویرایشگر و مبدل تصویر فارسی و واکنش‌گرا؛ پردازش تصویر در مرورگر.
+
+## Project at a glance
+
+- **Primary use:** browser-based image editing, conversion, cropping and background processing.
+- **Interface:** Persian-first, responsive layout with light/dark themes.
+- **Deployment:** static frontend on Vercel; optional server-side viewpoint API exists only in the experimental v3.4.0 work.
+- **Repository:** [arashrajabifar1-tech/tizandish-image-studio](https://github.com/arashrajabifar1-tech/tizandish-image-studio)
+
+## Stable / experimental boundary
+
+| Track | Status | Notes |
+|---|---|---|
+| v3.3.6 | Documented Production baseline | Do not assume later experimental API features are deployed |
+| v3.3.7 | Follow-up AI/cache work documented below | Hardware/browser dependent |
+| v3.4.0 | Experimental | Not merged into `main` or promoted to Production |
+
+## Security and deployment notes
+
+- Never commit provider API keys, access tokens, or private credentials.
+- Configure server secrets only in the matching Vercel project's Environment Variables.
+- Use Preview for experimental API work and verify the provider's current pricing and model capabilities before enabling it.
+- A configured API endpoint, a successful mock test, and a real provider inference are three different verification levels; report them separately.
+- The in-memory rate limit described in the experimental API notes is best-effort per function instance, not a global quota.
 
 ## امکانات نسخه 3.3.0
 - انتخابگر حالت AI و کلاسیک از کارت‌های مستطیلی بزرگ به نوار انتخاب جمع‌وجور و کپسولی تبدیل شد؛ توضیحات اضافی از نمای اصلی کنار رفت اما عملکرد هر دو حالت حفظ شده است.
@@ -67,12 +92,10 @@ GitHub Actions نیز همین آزمون‌ها را بعد از هر push به
 ## انتشار در Vercel
 مخزن `arashrajabifar1-tech/tizandish-image-studio` را در Vercel Import کنید. Framework Preset را روی Other بگذارید و Build Command و Output Directory را خالی نگه دارید. پس از اتصال Git، push روی شاخه `main` انتشار خودکار را فعال می‌کند.
 
-
 ## نسخه 3.3.4 — بازطراحی هدر
 - حذف نشان AI/آیکون از هدر و جایگزینی با ستاره‌های کوچک متنوع در فضای آسمانی.
 - عنوان «برش هوشمند عکس» با رنگ‌های گرادیانی متنوع و عنوان تیزاندیش با رنگ مکمل.
 - بازطراحی بصری با شیشه‌ای ملایم، پس‌زمینه چندلایه، کارت‌های مدرن و فاصله‌گذاری بهتر.
-
 
 ## نسخه 3.3.4 — رفع اسکرول و حالت روز/شب
 - تثبیت رنگ پس‌زمینه html/body برای جلوگیری از چشمک سفید در overscroll انتهای صفحه.
@@ -80,18 +103,12 @@ GitHub Actions نیز همین آزمون‌ها را بعد از هر push به
 - یکدست‌سازی ارتفاع، ترازبندی، گردی و اندازه دکمه‌ها؛ دکمه‌های اکشن در موبایل به شبکه منظم تبدیل می‌شوند.
 - CSS تم روشن برای پنل‌ها، ورودی‌ها، وضعیت‌ها، کادر پیش‌نمایش و بخش‌های اصلی.
 
-
 ## نسخه 3.3.6 — کارت حمایت، برش دقیق‌تر و مقایسهٔ اصلاح‌شده
 - بازطراحی کارت حمایت پاسارگاد با ظاهر آبی-طلایی مدرن، چیپ و جزئیات بصری؛ حفظ شماره کارت.
 - ذره‌بین برش، بزرگ‌تر و کم‌زوم‌تر شد تا محدودهٔ بیشتری از تصویر دیده شود و نقطه‌یابی آسان‌تر باشد.
 - دستگیره‌های برش در نمایش موبایل قابل‌گرفتن‌تر شدند؛ مسیر دوربری آزاد با خطوط نرم‌تر و نمونه‌گیری کمتر حساس به لرزش.
 - رفع باگ مهم مقایسهٔ قبل/بعد: وضعیت آماده، فعال‌شدن اسلایدر و تازه‌سازی مقایسه پس از پردازش اکنون داخل تابع رندر قرار دارد.
 - افزودن آزمون‌های مرورگر برای مقایسه، لاسو و جابه‌جایی دستگیرهٔ پرسپکتیو.
-
-
-## انتشار فعلی
-نسخهٔ 3.3.6 روی دامنه‌های Vercel منتشر شده است. انتشار GitHub Pages به‌صورت دستی نگه داشته شده؛ برای فعال‌سازی آن ابتدا Pages را در تنظیمات مخزن با منبع GitHub Actions فعال کنید، سپس workflow را دستی اجرا کنید.
-
 
 ## نسخه 3.3.7 — بهینه‌سازی موتور AI و کش مدل
 - تشخیص واقعی دسترس‌پذیری WebGPU با درخواست Adapter و Device؛ در صورت نبود یا شکست GPU، اجرای پشتیبان CPU/WASM حفظ می‌شود.
@@ -103,7 +120,6 @@ GitHub Actions نیز همین آزمون‌ها را بعد از هر push به
 **محدودیت آزمون:** سرعت دقیق و سازگاری WebGPU به GPU، مرورگر، حافظه و نسخهٔ سیستم‌عامل وابسته است. کش مرورگر نیز ممکن است طبق سیاست مدیریت فضای ذخیره‌سازی پاک شود؛ بنابراین اجرای اول همچنان به اینترنت نیاز دارد.
 
 ## نسخهٔ 3.4.0 — شاخهٔ آزمایشی
-
 - شکست موتور AI دیگر به‌صورت خودکار با پردازش کلاسیک پنهان نمی‌شود؛ وضعیت خطا صریح است و کاربر باید آگاهانه حالت کلاسیک را انتخاب کند.
 - API تغییر زاویه از مسیر امن هم‌مبدأ `/api/viewpoint` عبور می‌کند؛ کلید ارائه‌دهنده در مرورگر قرار نمی‌گیرد.
 - درگاه API از Pollinations Image Edits استفاده می‌کند و مدل از طریق متغیر محرمانه `POLLINATIONS_IMAGE_MODEL` انتخاب می‌شود.
@@ -114,8 +130,7 @@ GitHub Actions نیز همین آزمون‌ها را بعد از هر push به
 - رابط کاربری ابتدا سلامت API را بررسی می‌کند و تا وقتی پاسخ سرور `configured: true` ندهد، دکمهٔ «ارسال به سرویس AI» غیرفعال می‌ماند.
 - تست واحد API، بررسی syntax اسکریپت‌های HTML و آزمون مرورگر موبایل برای ورود تصویر، پردازش کلاسیک، مقایسهٔ قبل/بعد و helper برش اضافه شده‌اند.
 
-### راه‌اندازی API تغییر زاویه در Vercel
-
+### راه‌اندازی API تغییر زاویه در Vercel (experimental only)
 در Project Settings → Environment Variables این مقادیر را فقط برای محیط Preview تنظیم کنید:
 - `POLLINATIONS_API_KEY`: کلید محرمانهٔ Pollinations
 - `POLLINATIONS_IMAGE_MODEL`: شناسهٔ دقیق مدل Image Edits که در حساب ارائه‌دهنده پشتیبانی و فعال است
@@ -128,7 +143,6 @@ GitHub Actions نیز همین آزمون‌ها را بعد از هر push به
 **هزینه:** گزینهٔ «free» به معنی رایگانِ نامحدود نیست. Pollinations ممکن است برای استفاده به کلید و اعتبار حساب نیاز داشته باشد؛ قیمت و دسترسی مدل را پیش از استفاده بررسی کنید. در این شاخه هیچ کلید یا اعتبار پولی مصرف نشده است.
 
 ### آزمون‌های نسخهٔ 3.4.0
-
 ```bash
 node --test tests/viewpoint-api.test.cjs
 node tests/check-inline-script.cjs
@@ -136,7 +150,6 @@ npm install --no-save playwright
 npx playwright install chromium
 node tests/browser-v3.4.mjs
 ```
-
 آزمون مرورگر، ورود تصویر، پردازش کلاسیک، کنترل مقایسه، جابه‌جایی دستگیرهٔ برش با PointerEvent نوع touch و اعمال برش را در Chromium با viewport موبایل بررسی می‌کند. اجرای واقعی inference مدل IMG.LY و Pollinations به شبکه، سخت‌افزار و کلید معتبر نیاز دارد و در CI بدون اسرار کاربر اجرا نمی‌شود؛ بنابراین تست واحد یا mock به‌عنوان inference زنده گزارش نمی‌شود.
 
-این نسخه هنوز در شاخهٔ آزمایشی است و با main ادغام یا روی Production منتشر نشده است.
+**این نسخه هنوز در شاخهٔ آزمایشی است و با main ادغام یا روی Production منتشر نشده است.**
