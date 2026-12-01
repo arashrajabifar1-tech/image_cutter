@@ -23,7 +23,7 @@
 
 | Track | Status | Notes |
 |---|---|---|
-| v3.3.6 | Documented Production baseline | Do not assume later experimental API features are deployed |
+| v3.3.6 | Historical documented Production baseline | The active deployment commit is not verified by this repository review |
 | v3.3.7 | Follow-up AI/cache work documented below | Hardware/browser dependent |
 | v3.4.0 | Code path present in `main` | Provider execution remains deployment-config dependent; live behavior is not inferred from source alone |
 
@@ -160,4 +160,4 @@ node tests/browser-v3.4.mjs
 ```
 آزمون مرورگر، ورود تصویر، پردازش کلاسیک، کنترل مقایسه، جابه‌جایی دستگیرهٔ برش با PointerEvent نوع touch و اعمال برش را در Chromium با viewport موبایل بررسی می‌کند. اجرای واقعی inference مدل IMG.LY و Pollinations به شبکه، سخت‌افزار و کلید معتبر نیاز دارد و در CI بدون اسرار کاربر اجرا نمی‌شود؛ بنابراین تست واحد یا mock به‌عنوان inference زنده گزارش نمی‌شود.
 
-**این نسخه هنوز در شاخهٔ آزمایشی است و با main ادغام یا روی Production منتشر نشده است.**
+**وضعیت فعلی:** کد مسیر v3.4.0 اکنون در شاخه `main` وجود دارد. این بخش همچنان راهنمای راه‌اندازی آزمایشی API است؛ فعال‌بودن کلیدها در Vercel، اجرای واقعی مدل و انتشار Production باید جداگانه بررسی شوند و از وجود کد در مخزن نتیجه‌گیری نمی‌شوند.
