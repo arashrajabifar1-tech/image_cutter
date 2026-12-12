@@ -99,10 +99,10 @@ GitHub Actions نیز همین آزمون‌ها را بعد از هر push به
 
 ## کارت حمایت و انتشار
 - کارت حمایت مالی در پایین صفحه اضافه شده و تصویر کارت با پس‌زمینه شفاف و بهینه برای وب است.
-- GitHub Pages اکنون پوشه `assets` را هم همراه `index.html` منتشر می‌کند.
+- فایل‌های `assets` در کنار `index.html` نگهداری می‌شوند و باید در هر روش میزبانی، همراه فایل اصلی منتشر شوند.
 
 ## انتشار در Vercel
-مخزن `arashrajabifar1-tech/tizandish-image-studio` را در Vercel Import کنید. Framework Preset را روی Other بگذارید و Build Command و Output Directory را خالی نگه دارید. پس از اتصال Git، push روی شاخه `main` انتشار خودکار را فعال می‌کند.
+مخزن واقعی این پروژه در GitHub برابر `arashrajabifar1-tech/image_cutter` است (نه `tizandish-image-studio`). در Vercel از مسیر **New Project → Import Git Repository** همین مخزن را انتخاب کنید. چون برنامهٔ اصلی یک فایل HTML مستقل در ریشهٔ مخزن است، Framework Preset را روی **Other** بگذارید، Root Directory را `./` نگه دارید و Build Command و Output Directory را خالی بگذارید. پس از اتصال موفق Git و ایجاد پروژه، push روی شاخهٔ `main` می‌تواند deployment خودکار ایجاد کند. ثبت این نشانی در README به‌تنهایی به معنی فعال بودن deployment نیست؛ وضعیت Production باید در Vercel بررسی شود.
 
 ## نسخه 3.3.4 — بازطراحی هدر
 - حذف نشان AI/آیکون از هدر و جایگزینی با ستاره‌های کوچک متنوع در فضای آسمانی.
