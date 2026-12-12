@@ -104,6 +104,9 @@ GitHub Actions نیز همین آزمون‌ها را بعد از هر push به
 ## انتشار در Vercel
 مخزن واقعی این پروژه در GitHub برابر `arashrajabifar1-tech/image_cutter` است (نه `tizandish-image-studio`). در Vercel از مسیر **New Project → Import Git Repository** همین مخزن را انتخاب کنید. چون برنامهٔ اصلی یک فایل HTML مستقل در ریشهٔ مخزن است، Framework Preset را روی **Other** بگذارید، Root Directory را `./` نگه دارید و Build Command و Output Directory را خالی بگذارید. پس از اتصال موفق Git و ایجاد پروژه، push روی شاخهٔ `main` می‌تواند deployment خودکار ایجاد کند. ثبت این نشانی در README به‌تنهایی به معنی فعال بودن deployment نیست؛ وضعیت Production باید در Vercel بررسی شود.
 
+## انتشار جایگزین با GitHub Pages
+مخزن یک workflow آماده برای انتشار فایل HTML و پوشهٔ `assets` دارد. پیش از اولین اجرا، مالک مخزن باید در **Settings → Pages → Build and deployment**، گزینهٔ **Source** را روی **GitHub Actions** قرار دهد. سپس از **Actions → Deploy Tizandish Image Studio to GitHub Pages → Run workflow** انتشار را اجرا کند. پس از موفقیت، نشانی معمول پروژه به‌شکل `https://arashrajabifar1-tech.github.io/image_cutter/` خواهد بود. این میزبانی فقط فایل‌های استاتیک را ارائه می‌کند؛ API سمت سرور `/api/viewpoint` روی GitHub Pages اجرا نمی‌شود و برای آن به Vercel یا سرور سازگار نیاز است.
+
 ## نسخه 3.3.4 — بازطراحی هدر
 - حذف نشان AI/آیکون از هدر و جایگزینی با ستاره‌های کوچک متنوع در فضای آسمانی.
 - عنوان «برش هوشمند عکس» با رنگ‌های گرادیانی متنوع و عنوان تیزاندیش با رنگ مکمل.
