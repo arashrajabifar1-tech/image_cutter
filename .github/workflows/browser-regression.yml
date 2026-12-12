@@ -11,6 +11,8 @@ on:
       - 'scripts/**'
       - 'playwright.config.cjs'
       - '.github/workflows/browser-regression.yml'
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
