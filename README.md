@@ -35,10 +35,11 @@
 - A configured API endpoint, a successful mock test, and a real provider inference are three different verification levels; report them separately.
 - The in-memory rate limit described in the experimental API notes is best-effort per function instance, not a global quota.
 
-## License and asset rights
+## License and attribution
 
-No explicit repository license is currently declared. Public visibility does not automatically grant permission to reuse or redistribute the application, support artwork, fonts or third-party model assets. Choose a license only after confirming ownership and the terms of every included dependency and asset.
+Original source code and documentation covered by this repository's license are released under **Apache License 2.0**. Commercial use, modification and redistribution are permitted under its terms. Preserve the copyright and attribution notices in `NOTICE` as required by the license.
 
+This license does **not** automatically cover third-party libraries, media assets (including assets embedded in source files), icons, fonts, binaries, or trademarks. Their respective rights and licenses remain in force. See [LICENSE-SCOPE.md](LICENSE-SCOPE.md) and [NOTICE](NOTICE). The Tizandish name and logo are not licensed for unrestricted use.
 ## امکانات نسخه 3.3.0
 - انتخابگر حالت AI و کلاسیک از کارت‌های مستطیلی بزرگ به نوار انتخاب جمع‌وجور و کپسولی تبدیل شد؛ توضیحات اضافی از نمای اصلی کنار رفت اما عملکرد هر دو حالت حفظ شده است.
 - نوار آبی ۳ پیکسلی در بالای صفحه با پیمایش کاربر به‌صورت زنده پر می‌شود؛ در ابتدای صفحه خالی و در انتهای صفحه کامل است.
