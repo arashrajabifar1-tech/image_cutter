@@ -1,3 +1,9 @@
+<p align="center">
+  <img src="https://raw.githubusercontent.com/arashrajabifar1-tech/arashrajabifar1-tech/main/assets/tizandish-studio-avatar.webp" width="72" alt="Tizandish Studio logo" />
+  <br/>
+  <sub>Independent software project · <a href="https://rubika.ir/Tizandish_studio">Tizandish Studio</a></sub>
+</p>
+
 # Image Studio | Browser-based Photo Editor & Background Tools
 
 > **Source status:** The current `main` HTML reports the v3.4.0 self-test and includes the optional same-origin viewpoint API. The Vercel deployment's active commit and provider environment variables have not been independently verified here. Treat live AI editing as unavailable until the deployed `/api/viewpoint` status check confirms it is configured and a real provider request succeeds.
