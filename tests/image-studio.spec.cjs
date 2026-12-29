@@ -2,6 +2,9 @@ const { test, expect } = require('@playwright/test');
 
 async function openTestBuild(page) {
   await page.goto('/?selftest=1');
+  const favicon = await page.request.get(new URL('/favicon.svg', page.url()).toString());
+  expect(favicon.status()).toBe(200);
+  expect(favicon.headers()['content-type']).toContain('image/svg+xml');
   await page.waitForFunction(() => !!window.__BG_SELFTEST_PROMISE__);
   await page.evaluate(() => window.__BG_SELFTEST_PROMISE__);
 }
