@@ -33,7 +33,7 @@ async function makePng(page, width, height, draw) {
 test('internal regression suite passes and reports the current release', async ({ page }) => {
   await openTestBuild(page);
   const report = await page.locator('#testReport').textContent();
-  expect(report).toContain('Self-test v3.5.0');
+  expect(report).toContain('Self-test v3.5.1');
   expect(report).toContain('حفظ شفافیت خروجی');
   expect(report).toContain('حفظ گوشهٔ انتهایی پس از کوچک‌سازی');
   expect(report).toContain('انتقال خودکار GPU به CPU');
@@ -306,4 +306,43 @@ test('ZIP builder creates valid local-file and end-directory signatures', async 
   expect(result.local >>> 0).toBe(0x04034b50);
   expect(result.end >>> 0).toBe(0x06054b50);
   expect(result.count).toBe(1);
+});
+
+
+test('external HTTPS viewpoint API uses CORS and the minimal JSON contract', async ({ page }) => {
+  const origin = 'http://127.0.0.1:4173';
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/9ioAAAAASUVORK5CYII=', 'base64');
+  let submittedPayload;
+  await page.route('https://api.example.test/viewpoint', async route => {
+    const request = route.request();
+    const cors = { 'access-control-allow-origin': origin, 'vary': 'Origin' };
+    if (request.method() === 'OPTIONS') {
+      return route.fulfill({
+        status: 204,
+        headers: { ...cors, 'access-control-allow-methods': 'GET, POST, OPTIONS', 'access-control-allow-headers': 'content-type' }
+      });
+    }
+    if (request.method() === 'GET') {
+      return route.fulfill({ status: 200, headers: { ...cors, 'content-type': 'application/json' }, body: JSON.stringify({ configured: true }) });
+    }
+    if (request.method() === 'POST') {
+      submittedPayload = request.postDataJSON();
+      return route.fulfill({ status: 200, headers: { ...cors, 'content-type': 'image/png' }, body: png });
+    }
+    return route.fulfill({ status: 405, headers: cors });
+  });
+
+  await page.goto('/');
+  await page.waitForFunction(() => !!window.__BG_API__ && !!window.__BG_VIEWPOINT__);
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="180"><rect width="240" height="180" fill="#fff"/><rect x="70" y="35" width="100" height="110" rx="12" fill="#1684c7"/></svg>';
+  await page.locator('#file').setInputFiles({ name: 'cors-test.svg', mimeType: 'image/svg+xml', buffer: Buffer.from(svg) });
+  await page.waitForFunction(() => window.__BG_API__.getState().sourceW === 240);
+  await page.locator('#viewEndpoint').fill('https://api.example.test/viewpoint');
+  await page.evaluate(() => window.__BG_VIEWPOINT__.checkViewApi());
+  await expect(page.locator('#viewSendAI')).toBeEnabled();
+  await page.locator('#viewSendAI').click();
+  await expect(page.locator('#viewStatus')).toContainText('تولید واقعی از API موفق بود');
+  expect(Object.keys(submittedPayload).sort()).toEqual(['imageBase64', 'mimeType', 'prompt']);
+  expect(submittedPayload.mimeType).toBe('image/jpeg');
+  expect(submittedPayload.imageBase64.length).toBeGreaterThan(0);
 });
