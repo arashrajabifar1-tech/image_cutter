@@ -4,46 +4,55 @@
   <sub>Independent software project · <a href="https://rubika.ir/Tizandish_studio">Tizandish Studio</a></sub>
 </p>
 
-# Image Studio | Browser-based Photo Editor & Background Tools
+# Image Remover Studio | Browser-based Photo Editor & Background Tools
 
-> **Source status:** The current `main` HTML reports the v3.4.0 self-test and includes the optional same-origin viewpoint API. The Vercel deployment's active commit and provider environment variables have not been independently verified here. Treat live AI editing as unavailable until the deployed `/api/viewpoint` status check confirms it is configured and a real provider request succeeds.
+> **Release:** 3.5.0. A maintenance release focused on consistent version labels, a single CI pipeline, and removal of duplicated test setup. The image-editing features are preserved.
+>
+> **Live check (2026-12-29):** the site returned HTTP 200. The /api/viewpoint status endpoint also returned HTTP 200 but reported configured=false; direct server-side AI viewpoint editing therefore remains unavailable until the matching Vercel secrets are configured. The active production Git SHA could not be independently read from the current Vercel connection.
 
-ویرایشگر و مبدل تصویر فارسی و واکنش‌گرا؛ پردازش تصویر در مرورگر.
-
+ویرایشگر و ابزار حذف پس‌زمینه فارسی و واکنش‌گرا؛ پردازش اصلی تصویر در مرورگر انجام می‌شود.
 
 ## Quick links
 
-- **Live site URL configured on the repository:** [tizandish-image-studio.vercel.app](https://tizandish-image-studio.vercel.app)
-- **Repository:** [image_cutter](https://github.com/arashrajabifar1-tech/image_cutter)
-- **Browser regression:** [GitHub Actions](https://github.com/arashrajabifar1-tech/image_cutter/actions/workflows/browser-regression.yml)
-- **Experimental API tests:** [v3.4 regression workflow](https://github.com/arashrajabifar1-tech/image_cutter/actions/workflows/v3.4-regression.yml)
+- **Live application:** [image-remover-studio.vercel.app](https://image-remover-studio.vercel.app)
+- **Current repository:** [image_cutter](https://github.com/arashrajabifar1-tech/image_cutter) — repository rename to image-remover is a separate GitHub setting and has not yet been applied.
+- **Unified CI:** [GitHub Actions](https://github.com/arashrajabifar1-tech/image_cutter/actions/workflows/ci.yml)
+- **API source:** [api/viewpoint.js](https://github.com/arashrajabifar1-tech/image_cutter/blob/main/api/viewpoint.js)
 
 ## Project at a glance
 
-- **Primary use:** browser-based image editing, conversion, cropping and background processing.
+- **Primary use:** browser-based image editing, conversion, cropping, perspective correction and background processing.
 - **Interface:** Persian-first, responsive layout with light/dark themes.
-- **Deployment:** browser-based frontend on Vercel; `api/viewpoint.js` provides an optional server-side image-editing endpoint when its environment variables are configured.
-- **Repository:** [arashrajabifar1-tech/image_cutter](https://github.com/arashrajabifar1-tech/image_cutter)
+- **Frontend:** static HTML/CSS/JavaScript; no mandatory build step or package manifest.
+- **Optional backend:** api/viewpoint.js exposes a server-side image-editing endpoint when its environment variables are configured.
+- **Deployment:** Vercel; the live hostname is checked separately from the source repository and its deployment commit.
+
+## Verification status
+
+| Check | Result | Meaning |
+|---|---|---|
+| Live site | HTTP 200 | The page responds; this alone does not prove every browser feature works. |
+| Viewpoint API status | HTTP 200, configured=false | Endpoint is present; provider credentials/model configuration are absent in the checked deployment. |
+| Main source | 187 KB HTML, 4 inline scripts | Large single-file frontend; no duplicate HTML IDs or duplicate top-level function names were found in the static scan. |
+| Automated tests | Unified in one CI workflow | API tests, JavaScript/service-worker syntax guards, Playwright regression, and a focused mobile touch smoke test. |
+| Production commit | Not independently verified | Vercel project/deployment metadata was not available through the current Vercel connection. |
 
 ## Stable / experimental boundary
 
 | Track | Status | Notes |
 |---|---|---|
-| v3.3.6 | Historical documented Production baseline | The active deployment commit is not verified by this repository review |
-| v3.3.7 | Follow-up AI/cache work documented below | Hardware/browser dependent |
-| v3.4.0 | Code path present in `main` | Provider execution remains deployment-config dependent; live behavior is not inferred from source alone |
+| v3.3.6 | Historical documented Production baseline | Older release. |
+| v3.3.7 | Historical AI/cache work | Hardware/browser dependent. |
+| v3.4.0 | Historical experimental API work | Provider execution remains deployment-config dependent. |
+| v3.5.0 | Current maintenance release | Test pipeline consolidation and version consistency; image-editing features retained. |
 
 ## Security and deployment notes
 
 - Never commit provider API keys, access tokens, or private credentials.
 - Configure server secrets only in the matching Vercel project's Environment Variables.
-- Use Preview for experimental API work and verify the provider's current pricing and model capabilities before enabling it.
+- The in-memory rate limit in the experimental API is best-effort per function instance, not a global quota.
 - A configured API endpoint, a successful mock test, and a real provider inference are three different verification levels; report them separately.
-- The in-memory rate limit described in the experimental API notes is best-effort per function instance, not a global quota.
-
-## License and asset rights
-
-No explicit repository license is currently declared. Public visibility does not automatically grant permission to reuse or redistribute the application, support artwork, fonts or third-party model assets. Choose a license only after confirming ownership and the terms of every included dependency and asset.
+- No explicit repository license is currently declared. Public visibility does not automatically grant permission to reuse or redistribute the application, support artwork, fonts or third-party model assets.
 
 ## امکانات نسخه 3.3.0
 - انتخابگر حالت AI و کلاسیک از کارت‌های مستطیلی بزرگ به نوار انتخاب جمع‌وجور و کپسولی تبدیل شد؛ توضیحات اضافی از نمای اصلی کنار رفت اما عملکرد هر دو حالت حفظ شده است.
@@ -98,7 +107,7 @@ No explicit repository license is currently declared. Public visibility does not
 در محیطی با Node.js و Python:
 ```bash
 npm install --no-save @playwright/test
-npx playwright install chromium
+npx playwright install --with-deps chromium
 npx playwright test
 ```
 GitHub Actions نیز همین آزمون‌ها را بعد از هر push به شاخهٔ `main` اجرا می‌کند. آزمون موتور مدل AI به‌صورت مستقیم، به دانلود مدل و توان سخت‌افزاری دستگاه وابسته است؛ تست خودکار، مسیر آماده‌سازی ورودی، fallback GPU/CPU و خروجی‌های تصویری را جداگانه می‌سنجد.
@@ -163,14 +172,15 @@ GitHub Actions نیز همین آزمون‌ها را بعد از هر push به
 
 **هزینه:** گزینهٔ «free» به معنی رایگانِ نامحدود نیست. Pollinations ممکن است برای استفاده به کلید و اعتبار حساب نیاز داشته باشد؛ قیمت و دسترسی مدل را پیش از استفاده بررسی کنید. در این شاخه هیچ کلید یا اعتبار پولی مصرف نشده است.
 
-### آزمون‌های نسخهٔ 3.4.0
+### آزمون‌های نسخهٔ 3.5.0
 ```bash
 node --test tests/viewpoint-api.test.cjs
-node tests/check-inline-script.cjs
-npm install --no-save playwright
-npx playwright install chromium
-node tests/browser-v3.4.mjs
+node scripts/check-inline-js.mjs
+npm install --no-save --no-audit --no-fund @playwright/test@1.56.1
+npx playwright install --with-deps chromium
+npx playwright test
+node tests/browser-mobile-smoke.mjs
 ```
-آزمون مرورگر، ورود تصویر، پردازش کلاسیک، کنترل مقایسه، جابه‌جایی دستگیرهٔ برش با PointerEvent نوع touch و اعمال برش را در Chromium با viewport موبایل بررسی می‌کند. اجرای واقعی inference مدل IMG.LY و Pollinations به شبکه، سخت‌افزار و کلید معتبر نیاز دارد و در CI بدون اسرار کاربر اجرا نمی‌شود؛ بنابراین تست واحد یا mock به‌عنوان inference زنده گزارش نمی‌شود.
+آزمون اصلی مرورگر قابلیت‌های ویرایش را بررسی می‌کند؛ آزمون موبایل جداگانه فقط وضعیت امن API غیرفعال، فشرده‌سازی ورودی viewpoint و جابه‌جایی دستگیرهٔ برش با PointerEvent نوع touch را می‌سنجد. اجرای واقعی inference مدل IMG.LY و Pollinations به شبکه، سخت‌افزار و کلید معتبر نیاز دارد و در CI بدون اسرار کاربر اجرا نمی‌شود؛ بنابراین تست واحد یا mock به‌عنوان inference زنده گزارش نمی‌شود.
 
-**وضعیت فعلی:** کد مسیر v3.4.0 اکنون در شاخه `main` وجود دارد. این بخش همچنان راهنمای راه‌اندازی آزمایشی API است؛ فعال‌بودن کلیدها در Vercel، اجرای واقعی مدل و انتشار Production باید جداگانه بررسی شوند و از وجود کد در مخزن نتیجه‌گیری نمی‌شوند.
+**وضعیت فعلی:** کد API نسخهٔ 3.4.0 بخشی از مسیر تاریخی پروژه است و نسخهٔ 3.5.0 روی یکپارچه‌سازی تست و هماهنگی نسخه تمرکز دارد. فعال‌بودن کلیدها در Vercel و اجرای واقعی مدل باید جداگانه بررسی شوند و از وجود کد در مخزن نتیجه‌گیری نمی‌شوند.
