@@ -4,19 +4,18 @@
   <sub>Independent software project · <a href="https://rubika.ir/Tizandish_studio">Tizandish Studio</a></sub>
 </p>
 
-# Image Studio | Browser-based Photo Editor & Background Tools
+# Image Remover | Browser-based Photo Editor & Background Tools
 
-> **Source status:** The current `main` HTML reports the v3.4.0 self-test and includes the optional same-origin viewpoint API. The Vercel deployment's active commit and provider environment variables have not been independently verified here. Treat live AI editing as unavailable until the deployed `/api/viewpoint` status check confirms it is configured and a real provider request succeeds.
+> **Source status:** The current `main` HTML reports the v3.5.0 self-test and includes the optional same-origin viewpoint API. The Vercel deployment's active commit and provider environment variables have not been independently verified here. Treat live AI editing as unavailable until the deployed `/api/viewpoint` status check confirms it is configured and a real provider request succeeds.
 
 ویرایشگر و مبدل تصویر فارسی و واکنش‌گرا؛ پردازش تصویر در مرورگر.
 
 
 ## Quick links
 
-- **Live site URL configured on the repository:** [tizandish-image-studio.vercel.app](https://tizandish-image-studio.vercel.app)
+- **Live site URL configured on the repository:** [tizandish-image-studio.vercel.app](https://image-remover-studio.vercel.app)
 - **Repository:** [image_cutter](https://github.com/arashrajabifar1-tech/image_cutter)
-- **Browser regression:** [GitHub Actions](https://github.com/arashrajabifar1-tech/image_cutter/actions/workflows/browser-regression.yml)
-- **Experimental API tests:** [v3.4 regression workflow](https://github.com/arashrajabifar1-tech/image_cutter/actions/workflows/v3.4-regression.yml)
+- **Unified quality gate:** [GitHub Actions](https://github.com/arashrajabifar1-tech/image_cutter/actions/workflows/browser-regression.yml)
 
 ## Project at a glance
 
@@ -31,7 +30,7 @@
 |---|---|---|
 | v3.3.6 | Historical documented Production baseline | The active deployment commit is not verified by this repository review |
 | v3.3.7 | Follow-up AI/cache work documented below | Hardware/browser dependent |
-| v3.4.0 | Code path present in `main` | Provider execution remains deployment-config dependent; live behavior is not inferred from source alone |
+| v3.5.0 | Current maintenance release | Consolidated CI, de-duplicated checks, API timeout and validation fixes; live provider execution remains deployment-config dependent |
 
 ## Security and deployment notes
 
@@ -39,7 +38,9 @@
 - Configure server secrets only in the matching Vercel project's Environment Variables.
 - Use Preview for experimental API work and verify the provider's current pricing and model capabilities before enabling it.
 - A configured API endpoint, a successful mock test, and a real provider inference are three different verification levels; report them separately.
-- The in-memory rate limit described in the experimental API notes is best-effort per function instance, not a global quota.
+- The in-memory rate limit is best-effort per function instance, not a global quota.
+- The API timeout covers both the provider response headers and the full image response body.
+- CI runs API unit tests, inline-script/worker guards and the Playwright browser suite in one workflow; touch-specific mobile regression is included in that suite.
 
 ## License and asset rights
 
