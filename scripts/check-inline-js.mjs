@@ -4,8 +4,8 @@ import vm from 'node:vm';
 const html = fs.readFileSync('index.html', 'utf8');
 const serviceWorker = fs.readFileSync('sw.js', 'utf8');
 const release = '3.5.0';
-const scripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)]
-  .filter(([, attrs]) => !/\\bsrc\\s*=/.test(attrs))
+const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
+  .filter(([, attrs]) => !/\bsrc\s*=/.test(attrs))
   .map(([, , body]) => body)
   .filter(body => body.trim());
 
@@ -14,16 +14,16 @@ scripts.forEach((source, index) => new vm.Script(source, { filename: 'index.inli
 new vm.Script(serviceWorker, { filename: 'sw.js' });
 
 const required = [
-  ['release title', new RegExp('Tizandish ' + release)],
-  ['visible release badge', new RegExp('نسخه ' + release)],
-  ['self-test release marker', new RegExp('Self-test v' + release)],
-  ['same-origin viewpoint API route', /value=["']\\/api\\/viewpoint["']/],
-  ['worker-proxied inference', /proxyToWorker:true/],
-  ['WebGPU capability detection', /detectWebGPU\\(\\)/],
-  ['AI input memory limit', /AI_MAX=1600/]
+  ['release title', 'Tizandish ' + release],
+  ['visible release badge', 'نسخه ' + release],
+  ['self-test release marker', 'Self-test v' + release],
+  ['same-origin viewpoint API route', 'value="/api/viewpoint"'],
+  ['worker-proxied inference', 'proxyToWorker:true'],
+  ['WebGPU capability detection', 'detectWebGPU()'],
+  ['AI input memory limit', 'AI_MAX=1600']
 ];
-for (const [label, pattern] of required) {
-  if (!pattern.test(html)) throw new Error('Missing required guard: ' + label);
+for (const [label, marker] of required) {
+  if (!html.includes(marker)) throw new Error('Missing required guard: ' + label);
 }
 if (!serviceWorker.includes('staticimgly.com/@imgly/background-removal-data/1.7.0/dist/')) {
   throw new Error('Version-pinned model cache scope is missing.');
