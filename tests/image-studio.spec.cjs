@@ -33,7 +33,7 @@ async function makePng(page, width, height, draw) {
 test('internal regression suite passes and reports the current release', async ({ page }) => {
   await openTestBuild(page);
   const report = await page.locator('#testReport').textContent();
-  expect(report).toContain('Self-test v3.4.0');
+  expect(report).toContain('Self-test v3.5.0');
   expect(report).toContain('حفظ شفافیت خروجی');
   expect(report).toContain('حفظ گوشهٔ انتهایی پس از کوچک‌سازی');
   expect(report).toContain('انتقال خودکار GPU به CPU');
@@ -306,4 +306,63 @@ test('ZIP builder creates valid local-file and end-directory signatures', async 
   expect(result.local >>> 0).toBe(0x04034b50);
   expect(result.end >>> 0).toBe(0x06054b50);
   expect(result.count).toBe(1);
+});
+
+
+test('mobile touch crop, compressed viewpoint input and disabled unconfigured API stay usable', async ({ browser }) => {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true
+  });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  try {
+    await page.goto('/?selftest=1');
+    await page.waitForFunction(() => !!window.__BG_API__ && !!window.__BG_VIEWPOINT__);
+    await page.waitForFunction(() => window.__BG_VIEWPOINT__.getApiState().configured === false);
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="180"><rect width="240" height="180" fill="#fff"/><rect x="70" y="35" width="100" height="110" rx="12" fill="#1684c7"/></svg>';
+    await page.locator('#file').setInputFiles({
+      name: 'mobile-regression.svg',
+      mimeType: 'image/svg+xml',
+      buffer: Buffer.from(svg)
+    });
+    await page.waitForFunction(() => window.__BG_API__.getState().sourceW === 240);
+    const upload = await page.evaluate(async () => {
+      const blob = await window.__BG_VIEWPOINT__.viewpointInputBlob();
+      return { type: blob.type, size: blob.size };
+    });
+    expect(upload.type).toBe('image/jpeg');
+    expect(upload.size).toBeLessThanOrEqual(2.75 * 1024 * 1024);
+    await expect(page.locator('#viewSendAI')).toBeDisabled();
+
+    await page.locator('#cropModeFree').click();
+    const before = await page.evaluate(() => window.__BG_API__.getGeometryState().points[0]);
+    const start = await page.locator('#cropOverlay').evaluate(svgNode => {
+      const handle = svgNode.querySelector('circle[data-handle="TL"]');
+      if (!handle) throw new Error('Top-left crop handle was not rendered.');
+      const rect = handle.getBoundingClientRect();
+      return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+    });
+    await page.evaluate(({ x, y }) => {
+      const overlay = document.querySelector('#cropOverlay');
+      const handle = overlay.querySelector('circle[data-handle="TL"]');
+      const options = (clientX, clientY) => ({
+        bubbles: true, cancelable: true, pointerId: 7,
+        pointerType: 'touch', isPrimary: true, clientX, clientY
+      });
+      handle.dispatchEvent(new PointerEvent('pointerdown', options(x, y)));
+      overlay.dispatchEvent(new PointerEvent('pointermove', options(x + 24, y + 18)));
+      overlay.dispatchEvent(new PointerEvent('pointerup', options(x + 24, y + 18)));
+    }, start);
+    const after = await page.evaluate(() => window.__BG_API__.getGeometryState().points[0]);
+    expect(Math.abs(after.x - before.x)).toBeGreaterThan(1);
+    expect(Math.abs(after.y - before.y)).toBeGreaterThan(1);
+    await page.locator('#applyCrop').click();
+    await expect.poll(() => page.evaluate(() => window.__BG_API__.getState().sourceW)).toBeLessThan(240);
+    expect(errors).toEqual([]);
+  } finally {
+    await context.close();
+  }
 });
