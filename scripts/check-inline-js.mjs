@@ -3,7 +3,7 @@ import vm from 'node:vm';
 
 const html = fs.readFileSync('index.html', 'utf8');
 const serviceWorker = fs.readFileSync('sw.js', 'utf8');
-const release = '3.5.0';
+const release = '3.5.1';
 const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
   .filter(([, attrs]) => !/\bsrc\s*=/.test(attrs))
   .map(([, , body]) => body)
@@ -24,6 +24,9 @@ const required = [
 ];
 for (const [label, marker] of required) {
   if (!html.includes(marker)) throw new Error('Missing required guard: ' + label);
+}
+if ((html.match(/mode:'cors',credentials:'omit'/g) || []).length < 3) {
+  throw new Error('All external image/API fetch paths must use CORS without credentials.');
 }
 if (!serviceWorker.includes('staticimgly.com/@imgly/background-removal-data/1.7.0/dist/')) {
   throw new Error('Version-pinned model cache scope is missing.');

@@ -33,7 +33,7 @@ async function makePng(page, width, height, draw) {
 test('internal regression suite passes and reports the current release', async ({ page }) => {
   await openTestBuild(page);
   const report = await page.locator('#testReport').textContent();
-  expect(report).toContain('Self-test v3.5.0');
+  expect(report).toContain('Self-test v3.5.1');
   expect(report).toContain('حفظ شفافیت خروجی');
   expect(report).toContain('حفظ گوشهٔ انتهایی پس از کوچک‌سازی');
   expect(report).toContain('انتقال خودکار GPU به CPU');
@@ -306,4 +306,31 @@ test('ZIP builder creates valid local-file and end-directory signatures', async 
   expect(result.local >>> 0).toBe(0x04034b50);
   expect(result.end >>> 0).toBe(0x06054b50);
   expect(result.count).toBe(1);
+});
+
+
+test('external HTTPS viewpoint status is checked through CORS', async ({ page }) => {
+  test.setTimeout(30000);
+  const origin = 'http://127.0.0.1:4173';
+  await page.route('https://api.example.test/viewpoint', async route => {
+    const cors = { 'access-control-allow-origin': origin, 'vary': 'Origin' };
+    if (route.request().method() === 'GET') {
+      return route.fulfill({
+        status: 200,
+        headers: { ...cors, 'content-type': 'application/json' },
+        body: JSON.stringify({ configured: true })
+      });
+    }
+    return route.fulfill({ status: 405, headers: cors });
+  });
+
+  await page.goto('/?selftest=1', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => !!window.__BG_VIEWPOINT__, null, { timeout: 15000 });
+  await page.evaluate(async () => { await window.__BG_VIEWPOINT__.checkViewApi(); });
+  const configured = await page.evaluate(async () => {
+    document.querySelector('#viewEndpoint').value = 'https://api.example.test/viewpoint';
+    return window.__BG_VIEWPOINT__.checkViewApi();
+  });
+  expect(configured).toBe(true);
+  expect(await page.evaluate(() => window.__BG_VIEWPOINT__.getApiState().configured)).toBe(true);
 });

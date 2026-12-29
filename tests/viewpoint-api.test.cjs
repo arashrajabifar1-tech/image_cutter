@@ -7,14 +7,11 @@ const valid = {
   imageBase64: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/9ioAAAAASUVORK5CYII=',
   mimeType: 'image/png',
   prompt: 'Preserve the same subject; change viewpoint slightly.',
-  angleDegrees: 30,
-  direction: 'right'
 };
 
 test('accepts a valid bounded image payload', () => {
   const result = api.validatePayload(valid);
   assert.equal(result.mimeType, 'image/png');
-  assert.equal(result.angleDegrees, 30);
   assert.deepEqual([...result.bytes.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10]);
 });
 
@@ -30,12 +27,21 @@ test('rejects empty prompts', () => {
   assert.throws(() => api.validatePayload({ ...valid, prompt: '   ' }), /پرامپت/);
 });
 
-test('clamps angle and preserves boolean safety defaults', () => {
-  const result = api.validatePayload({ ...valid, angleDegrees: 999 });
-  assert.equal(result.angleDegrees, 180);
-  assert.equal(result.preserveSubject, true);
-  assert.equal(result.preserveLighting, true);
-  assert.equal(result.preserveAspectRatio, true);
+test('keeps only provider-consumed fields and trims the prompt', () => {
+  const result = api.validatePayload({
+    ...valid,
+    prompt: '  Preserve the subject and lighting.  ',
+    angleDegrees: 999,
+    direction: 'left',
+    preserveSubject: false,
+    sourceWidth: 240,
+    sourceHeight: 180
+  });
+  assert.equal(result.prompt, 'Preserve the subject and lighting.');
+  assert.equal('angleDegrees' in result, false);
+  assert.equal('direction' in result, false);
+  assert.equal('preserveSubject' in result, false);
+  assert.equal('sourceWidth' in result, false);
 });
 
 test('creates multipart request with the selected model and source image', () => {
@@ -77,11 +83,45 @@ test('applies a per-instance request rate limit', () => {
   assert.equal(api.allowRequest(req), false);
 });
 
-test('rejects a valid base64 body with a mismatched file signature', () => {
+test('rejects a valid base64 body with a mismatched file signature as a client error', () => {
   assert.throws(() => api.validatePayload({
     ...valid,
     imageBase64: Buffer.from('not-an-image').toString('base64')
-  }), /امضای فایل/);
+  }), error => {
+    assert.match(error.message, /امضای فایل/);
+    assert.equal(error.statusCode, 400);
+    return true;
+  });
+});
+
+test('returns HTTP 400 for malformed image input without calling the provider', async (t) => {
+  const oldKey = process.env.POLLINATIONS_API_KEY;
+  const oldModel = process.env.POLLINATIONS_IMAGE_MODEL;
+  const oldFetch = global.fetch;
+  process.env.POLLINATIONS_API_KEY = 'test-only-not-a-real-secret';
+  process.env.POLLINATIONS_IMAGE_MODEL = 'publisher/test-image-edit';
+  global.fetch = async () => { throw new Error('Provider must not be called for invalid input'); };
+  t.after(() => {
+    global.fetch = oldFetch;
+    if (oldKey === undefined) delete process.env.POLLINATIONS_API_KEY;
+    else process.env.POLLINATIONS_API_KEY = oldKey;
+    if (oldModel === undefined) delete process.env.POLLINATIONS_IMAGE_MODEL;
+    else process.env.POLLINATIONS_IMAGE_MODEL = oldModel;
+  });
+  const response = {
+    statusCode: 0,
+    headers: {},
+    setHeader(name, value) { this.headers[name.toLowerCase()] = value; },
+    end(body) { this.body = body; }
+  };
+  await api({
+    method: 'POST',
+    headers: { host: 'studio.example.test', origin: 'https://studio.example.test', 'x-real-ip': '198.51.100.96' },
+    body: { ...valid, imageBase64: Buffer.from('not-an-image').toString('base64') },
+    socket: {}
+  }, response);
+  assert.equal(response.statusCode, 400);
+  assert.match(JSON.parse(response.body).error, /امضای فایل/);
 });
 
 test('runs the server handler end-to-end with a mocked Pollinations JSON image response', async (t) => {
@@ -129,6 +169,51 @@ test('runs the server handler end-to-end with a mocked Pollinations JSON image r
   assert.equal(response.headers['content-type'], 'image/png');
   assert.equal(response.headers['x-tizandish-provider'], 'pollinations');
   assert.deepEqual([...response.body.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10]);
+});
+
+test('keeps the upstream timeout active while the response body is being read', async (t) => {
+  const oldKey = process.env.POLLINATIONS_API_KEY;
+  const oldModel = process.env.POLLINATIONS_IMAGE_MODEL;
+  const oldFetch = global.fetch;
+  const oldSetTimeout = global.setTimeout;
+  process.env.POLLINATIONS_API_KEY = 'test-only-not-a-real-secret';
+  process.env.POLLINATIONS_IMAGE_MODEL = 'publisher/test-image-edit';
+  global.setTimeout = (callback, _delay, ...args) => oldSetTimeout(callback, 0, ...args);
+  let requestSignal;
+  global.fetch = async (_url, options) => {
+    requestSignal = options.signal;
+    const body = new ReadableStream({
+      start(controller) {
+        options.signal.addEventListener('abort', () => {
+          controller.error(new DOMException('Provider response timed out', 'AbortError'));
+        }, { once: true });
+      }
+    });
+    return new Response(body, { headers: { 'content-type': 'image/png' } });
+  };
+  t.after(() => {
+    global.fetch = oldFetch;
+    global.setTimeout = oldSetTimeout;
+    if (oldKey === undefined) delete process.env.POLLINATIONS_API_KEY;
+    else process.env.POLLINATIONS_API_KEY = oldKey;
+    if (oldModel === undefined) delete process.env.POLLINATIONS_IMAGE_MODEL;
+    else process.env.POLLINATIONS_IMAGE_MODEL = oldModel;
+  });
+  const response = {
+    statusCode: 0,
+    headers: {},
+    setHeader(name, value) { this.headers[name.toLowerCase()] = value; },
+    end(body) { this.body = body; }
+  };
+  await api({
+    method: 'POST',
+    headers: { host: 'studio.example.test', origin: 'https://studio.example.test', 'x-real-ip': '198.51.100.97' },
+    body: valid,
+    socket: {}
+  }, response);
+  assert.equal(requestSignal.aborted, true);
+  assert.equal(response.statusCode, 502);
+  assert.match(JSON.parse(response.body).error, /زمان پاسخ ارائه‌دهنده تمام شد/);
 });
 
 test('returns a clear not-configured response without calling the provider', async (t) => {
