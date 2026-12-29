@@ -13,7 +13,7 @@
 
 ## Quick links
 
-- **Live site URL configured on the repository:** [tizandish-image-studio.vercel.app](https://image-remover-studio.vercel.app)
+- **Live site URL configured on the repository:** [image-remover-studio.vercel.app](https://image-remover-studio.vercel.app)
 - **Repository:** [image_cutter](https://github.com/arashrajabifar1-tech/image_cutter)
 - **Unified quality gate:** [GitHub Actions](https://github.com/arashrajabifar1-tech/image_cutter/actions/workflows/browser-regression.yml)
 
