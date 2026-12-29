@@ -415,7 +415,7 @@ test('desktop, tablet, and mobile layouts keep the support card and number conta
     expect(layout.pageWidth, JSON.stringify(layout)).toBeLessThanOrEqual(layout.viewportWidth);
     expect(layout.cardWidth, JSON.stringify(layout)).toBeLessThanOrEqual(layout.paymentWidth + 1);
     expect(layout.numberScrollWidth, JSON.stringify(layout)).toBeLessThanOrEqual(layout.numberClientWidth + 1);
-    if (width > 760) expect(layout.supportColumn).toContain('span');
+    if (width > 760) expect(layout.supportColumn).toContain('-1');
     if (width >= 1025) expect(layout.numberFontSize).toBeLessThanOrEqual(20);
     if (width <= 420) expect(layout.numberFontSize).toBeLessThanOrEqual(16);
   }
