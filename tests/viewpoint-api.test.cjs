@@ -30,12 +30,21 @@ test('rejects empty prompts', () => {
   assert.throws(() => api.validatePayload({ ...valid, prompt: '   ' }), /پرامپت/);
 });
 
-test('clamps angle and preserves boolean safety defaults', () => {
-  const result = api.validatePayload({ ...valid, angleDegrees: 999 });
-  assert.equal(result.angleDegrees, 180);
-  assert.equal(result.preserveSubject, true);
-  assert.equal(result.preserveLighting, true);
-  assert.equal(result.preserveAspectRatio, true);
+test('keeps only fields consumed by the provider request', () => {
+  const result = api.validatePayload({
+    ...valid,
+    prompt: '  Preserve the subject and lighting.  ',
+    angleDegrees: 999,
+    direction: 'left',
+    preserveSubject: false,
+    sourceWidth: 240,
+    sourceHeight: 180
+  });
+  assert.equal(result.prompt, 'Preserve the subject and lighting.');
+  assert.equal('angleDegrees' in result, false);
+  assert.equal('direction' in result, false);
+  assert.equal('preserveSubject' in result, false);
+  assert.equal('sourceWidth' in result, false);
 });
 
 test('creates multipart request with the selected model and source image', () => {
@@ -77,11 +86,12 @@ test('applies a per-instance request rate limit', () => {
   assert.equal(api.allowRequest(req), false);
 });
 
-test('rejects a valid base64 body with a mismatched file signature', () => {
-  assert.throws(() => api.validatePayload({
+test('rejects a valid base64 body with a mismatched file signature as a client error', () => {
+  const error = assert.throws(() => api.validatePayload({
     ...valid,
     imageBase64: Buffer.from('not-an-image').toString('base64')
   }), /امضای فایل/);
+  assert.equal(error.statusCode, 400);
 });
 
 test('runs the server handler end-to-end with a mocked Pollinations JSON image response', async (t) => {
