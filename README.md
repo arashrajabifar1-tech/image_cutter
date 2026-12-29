@@ -33,10 +33,18 @@
 |---|---|---|
 | Live site | HTTP 200 | The page responds; this alone does not prove every browser feature works. |
 | Viewpoint API status | HTTP 200, configured=false | Endpoint is present; provider credentials/model configuration are absent in the checked deployment. |
-| Main source | 187 KB HTML, 4 inline scripts | Large single-file frontend; no duplicate HTML IDs or duplicate top-level function names were found in the static scan. |
+| Frontend assets | Thin HTML entry point + 4 external JS files + 3 CSS layers | UI behavior and styling are loaded from versioned local assets; no build step or runtime framework is required. |
 | Automated tests | Unified in one CI workflow | API tests, JavaScript/service-worker syntax guards, Playwright regression, and a focused mobile touch smoke test. |
 | Production commit | Not independently verified | Vercel project/deployment metadata was not available through the current Vercel connection. |
 
+
+## Frontend structure
+
+- `index.html` contains the accessible page structure and references local assets only.
+- `assets/css/base.css`, `components.css` and `theme.css` preserve the original cascade order (base styles, feature components, then theme overrides).
+- `assets/js/app.js` contains the shared image-editor runtime; `share.js`, `scroll-progress.js` and `theme.js` isolate independent page behaviors.
+- The app remains static-first: no bundler, framework or mandatory package manifest was introduced.
+- CI syntax-checks every external JavaScript file, verifies every CSS/JS reference, and runs the existing API, Playwright and mobile regression suites.
 
 ## Viewpoint API contract
 
