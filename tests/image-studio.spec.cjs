@@ -386,3 +386,37 @@ test('loads all extracted frontend assets without inline code or failed requests
   expect(assetResponses.filter(item => item.url.endsWith('.css')).every(item => item.contentType.includes('text/css'))).toBe(true);
   expect(failed).toEqual([]);
 });
+
+
+test('desktop, tablet, and mobile layouts keep the support card and number contained', async ({ page }) => {
+  for (const width of [1440, 900, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    const layout = await page.evaluate(() => {
+      const grid = document.querySelector('.tz-grid');
+      const support = document.querySelector('.tz-support');
+      const payment = document.querySelector('.tz-payment');
+      const card = document.querySelector('.tz-bank-card');
+      const number = document.querySelector('.tz-card-number');
+      return {
+        columns: getComputedStyle(grid).gridTemplateColumns.trim().split(/\\s+/).length,
+        supportColumn: getComputedStyle(support).gridColumn,
+        pageWidth: document.documentElement.scrollWidth,
+        viewportWidth: window.innerWidth,
+        paymentWidth: payment.clientWidth,
+        cardWidth: card.getBoundingClientRect().width,
+        numberClientWidth: number.clientWidth,
+        numberScrollWidth: number.scrollWidth,
+        numberFontSize: parseFloat(getComputedStyle(number).fontSize)
+      };
+    });
+    const expectedColumns = width <= 760 ? 1 : 2;
+    expect(layout.columns, JSON.stringify(layout)).toBe(expectedColumns);
+    expect(layout.pageWidth, JSON.stringify(layout)).toBeLessThanOrEqual(layout.viewportWidth);
+    expect(layout.cardWidth, JSON.stringify(layout)).toBeLessThanOrEqual(layout.paymentWidth + 1);
+    expect(layout.numberScrollWidth, JSON.stringify(layout)).toBeLessThanOrEqual(layout.numberClientWidth + 1);
+    if (width > 760) expect(layout.supportColumn).toContain('span');
+    if (width >= 1025) expect(layout.numberFontSize).toBeLessThanOrEqual(20);
+    if (width <= 420) expect(layout.numberFontSize).toBeLessThanOrEqual(16);
+  }
+});
