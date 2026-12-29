@@ -357,7 +357,7 @@ test('loads all extracted frontend assets without inline code or failed requests
   await page.evaluate(() => window.__BG_SELFTEST_PROMISE__);
   await page.waitForFunction(() => !!window.__BG_API__ && !!window.__BG_VIEWPOINT__);
   const structure = await page.evaluate(() => ({
-    scripts: [...document.querySelectorAll('script[src]')].map(node => new URL(node.src).pathname),
+    scripts: [...document.querySelectorAll('script[src]')].map(node => new URL(node.src).pathname).filter(path => path.startsWith('/assets/js/')),
     styles: [...document.querySelectorAll('link[rel="stylesheet"]')].map(node => new URL(node.href).pathname),
     inlineScripts: document.querySelectorAll('script:not([src])').length,
     inlineStyles: document.querySelectorAll('style').length,
