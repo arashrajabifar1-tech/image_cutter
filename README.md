@@ -6,7 +6,7 @@
 
 # Image Remover Studio | Browser-based Photo Editor & Background Tools
 
-> **Release:** 3.5.0. A maintenance release focused on consistent version labels, a single CI pipeline, and removal of duplicated test setup. The image-editing features are preserved.
+> **Release:** 3.5.1. A patch release that fixes the viewpoint API timeout, input error classification, unused request fields and external HTTPS/CORS endpoint handling. The image-editing features are preserved.
 >
 > **Live check (2026-12-29):** the site returned HTTP 200. The /api/viewpoint status endpoint also returned HTTP 200 but reported configured=false; direct server-side AI viewpoint editing therefore remains unavailable until the matching Vercel secrets are configured. The active production Git SHA could not be independently read from the current Vercel connection.
 
@@ -37,6 +37,13 @@
 | Automated tests | Unified in one CI workflow | API tests, JavaScript/service-worker syntax guards, Playwright regression, and a focused mobile touch smoke test. |
 | Production commit | Not independently verified | Vercel project/deployment metadata was not available through the current Vercel connection. |
 
+
+## Viewpoint API contract
+
+- The built-in endpoint uses `GET /api/viewpoint` for its `configured` status and `POST application/json` with only `imageBase64`, `mimeType` and `prompt` for image editing.
+- The browser accepts a binary image response or supported JSON image fields. External HTTPS endpoints must return `configured: true` from GET, allow the app origin through CORS, and accept the JSON POST; the same-origin built-in endpoint does not need CORS.
+- Provider credentials stay server-side. The production endpoint was checked on 2026-12-29 and returned HTTP 200 with `configured=false`; live provider inference is not enabled until Vercel secrets are configured.
+
 ## Stable / experimental boundary
 
 | Track | Status | Notes |
@@ -44,7 +51,8 @@
 | v3.3.6 | Historical documented Production baseline | Older release. |
 | v3.3.7 | Historical AI/cache work | Hardware/browser dependent. |
 | v3.4.0 | Historical experimental API work | Provider execution remains deployment-config dependent. |
-| v3.5.0 | Current maintenance release | Test pipeline consolidation and version consistency; image-editing features retained. |
+| v3.5.0 | Previous maintenance release | Test pipeline consolidation and version consistency; image-editing features retained. |
+| v3.5.1 | Current patch release | API timeout, input validation, minimal JSON payload and external CORS endpoint fixes. |
 
 ## Security and deployment notes
 
@@ -172,7 +180,7 @@ GitHub Actions نیز همین آزمون‌ها را بعد از هر push به
 
 **هزینه:** گزینهٔ «free» به معنی رایگانِ نامحدود نیست. Pollinations ممکن است برای استفاده به کلید و اعتبار حساب نیاز داشته باشد؛ قیمت و دسترسی مدل را پیش از استفاده بررسی کنید. در این شاخه هیچ کلید یا اعتبار پولی مصرف نشده است.
 
-### آزمون‌های نسخهٔ 3.5.0
+### آزمون‌های نسخهٔ 3.5.1
 ```bash
 node --test tests/viewpoint-api.test.cjs
 node scripts/check-inline-js.mjs
@@ -183,4 +191,4 @@ node tests/browser-mobile-smoke.mjs
 ```
 آزمون اصلی مرورگر قابلیت‌های ویرایش را بررسی می‌کند؛ آزمون موبایل جداگانه فقط وضعیت امن API غیرفعال، فشرده‌سازی ورودی viewpoint و جابه‌جایی دستگیرهٔ برش با PointerEvent نوع touch را می‌سنجد. اجرای واقعی inference مدل IMG.LY و Pollinations به شبکه، سخت‌افزار و کلید معتبر نیاز دارد و در CI بدون اسرار کاربر اجرا نمی‌شود؛ بنابراین تست واحد یا mock به‌عنوان inference زنده گزارش نمی‌شود.
 
-**وضعیت فعلی:** کد API نسخهٔ 3.4.0 بخشی از مسیر تاریخی پروژه است و نسخهٔ 3.5.0 روی یکپارچه‌سازی تست و هماهنگی نسخه تمرکز دارد. فعال‌بودن کلیدها در Vercel و اجرای واقعی مدل باید جداگانه بررسی شوند و از وجود کد در مخزن نتیجه‌گیری نمی‌شوند.
+**وضعیت فعلی:** کد API نسخهٔ 3.4.0 بخشی از مسیر تاریخی پروژه است و نسخهٔ 3.5.1 علاوه بر حفظ یکپارچه‌سازی تست، timeout و اعتبارسنجی API و اتصال CORS خارجی را اصلاح می‌کند. فعال‌بودن کلیدها در Vercel و اجرای واقعی مدل باید جداگانه بررسی شوند و از وجود کد در مخزن نتیجه‌گیری نمی‌شوند.
