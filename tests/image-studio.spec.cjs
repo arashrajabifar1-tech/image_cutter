@@ -386,3 +386,87 @@ test('loads all extracted frontend assets without inline code or failed requests
   expect(assetResponses.filter(item => item.url.endsWith('.css')).every(item => item.contentType.includes('text/css'))).toBe(true);
   expect(failed).toEqual([]);
 });
+
+
+test('desktop, tablet, and mobile layouts keep the support card and number contained', async ({ page }) => {
+  for (const width of [1440, 900, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    const layout = await page.evaluate(() => {
+      const grid = document.querySelector('.tz-grid');
+      const support = document.querySelector('.tz-support');
+      const payment = document.querySelector('.tz-payment');
+      const card = document.querySelector('.tz-bank-card');
+      const number = document.querySelector('.tz-card-number');
+      return {
+        columns: getComputedStyle(grid).gridTemplateColumns.trim().split(/\s+/).length,
+        supportColumn: getComputedStyle(support).gridColumn,
+        pageWidth: document.documentElement.scrollWidth,
+        viewportWidth: window.innerWidth,
+        paymentWidth: payment.clientWidth,
+        cardWidth: card.getBoundingClientRect().width,
+        numberClientWidth: number.clientWidth,
+        numberScrollWidth: number.scrollWidth,
+        numberFontSize: parseFloat(getComputedStyle(number).fontSize)
+      };
+    });
+    const expectedColumns = width <= 760 ? 1 : 2;
+    expect(layout.columns, JSON.stringify(layout)).toBe(expectedColumns);
+    expect(layout.pageWidth, JSON.stringify(layout)).toBeLessThanOrEqual(layout.viewportWidth);
+    expect(layout.cardWidth, JSON.stringify(layout)).toBeLessThanOrEqual(layout.paymentWidth + 1);
+    expect(layout.numberScrollWidth, JSON.stringify(layout)).toBeLessThanOrEqual(layout.numberClientWidth + 1);
+    if (width > 760) expect(layout.supportColumn).toContain('-1');
+    if (width >= 1025) expect(layout.numberFontSize).toBeLessThanOrEqual(20);
+    if (width <= 420) expect(layout.numberFontSize).toBeLessThanOrEqual(16);
+  }
+});
+
+
+test('support actions copy the bank-card number, copy the site URL, and share correctly', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.__clipboardWrites = [];
+    window.__shareCalls = [];
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: async value => { window.__clipboardWrites.push(value); } }
+    });
+    Object.defineProperty(navigator, 'share', {
+      configurable: true,
+      value: async value => { window.__shareCalls.push(value); }
+    });
+  });
+  await page.goto('/');
+  const expectedUrl = await page.evaluate(() => location.href.split('#')[0]);
+
+  await page.locator('#tz-card-copy-btn').click();
+  await expect.poll(() => page.evaluate(() => window.__clipboardWrites[0])).toBe('5022291550133340');
+  await expect(page.locator('#tz-share-status')).toContainText('شماره کارت ۱۶ رقمی کپی شد');
+
+  await page.locator('#tz-copy-btn').click();
+  await expect.poll(() => page.evaluate(() => window.__clipboardWrites[1])).toBe(expectedUrl);
+  await expect(page.locator('#tz-share-status')).toContainText('لینک سایت کپی شد');
+
+  await page.locator('#tz-share-btn').click();
+  await expect.poll(() => page.evaluate(() => window.__shareCalls.length)).toBe(1);
+  const share = await page.evaluate(() => window.__shareCalls[0]);
+  expect(share.url).toBe(expectedUrl);
+  expect(share.title).toContain('تیزاندیش');
+  await expect(page.locator('#tz-share-status')).toContainText('ممنون از معرفی ابزار');
+});
+
+test('share button falls back to copying the URL when the Web Share API is unavailable', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.__clipboardWrites = [];
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: async value => { window.__clipboardWrites.push(value); } }
+    });
+    Object.defineProperty(navigator, 'share', { configurable: true, value: undefined });
+  });
+  await page.goto('/');
+  const expectedUrl = await page.evaluate(() => location.href.split('#')[0]);
+  await page.locator('#tz-share-btn').click();
+  await expect.poll(() => page.evaluate(() => window.__clipboardWrites.length)).toBe(1);
+  expect(await page.evaluate(() => window.__clipboardWrites[0])).toBe(expectedUrl);
+  await expect(page.locator('#tz-share-status')).toContainText('لینک سایت کپی شد');
+});
