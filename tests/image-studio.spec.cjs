@@ -333,8 +333,7 @@ test('external HTTPS viewpoint API uses CORS and the minimal JSON contract', asy
     return route.fulfill({ status: 405, headers: cors });
   });
 
-  await page.goto('/?selftest=1', { waitUntil: 'domcontentloaded' });
-  await page.waitForFunction(() => !!window.__BG_API__ && !!window.__BG_VIEWPOINT__, null, { timeout: 15000 });
+  await openTestBuild(page);
   await page.evaluate(async () => { await window.__BG_VIEWPOINT__.checkViewApi(); });
   const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="180"><rect width="240" height="180" fill="#fff"/><rect x="70" y="35" width="100" height="110" rx="12" fill="#1684c7"/></svg>';
   await page.locator('#file').setInputFiles({ name: 'cors-test.svg', mimeType: 'image/svg+xml', buffer: Buffer.from(svg) });
