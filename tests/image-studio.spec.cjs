@@ -352,7 +352,9 @@ test('loads all extracted frontend assets without inline code or failed requests
     if (request.url().includes('/assets/')) failed.push(request.url() + ': ' + request.failure()?.errorText);
   });
 
-  await page.goto('/');
+  await page.goto('/?selftest=1');
+  await page.waitForFunction(() => !!window.__BG_SELFTEST_PROMISE__);
+  await page.evaluate(() => window.__BG_SELFTEST_PROMISE__);
   await page.waitForFunction(() => !!window.__BG_API__ && !!window.__BG_VIEWPOINT__);
   const structure = await page.evaluate(() => ({
     scripts: [...document.querySelectorAll('script[src]')].map(node => new URL(node.src).pathname),
