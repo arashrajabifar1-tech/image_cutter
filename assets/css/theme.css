@@ -240,3 +240,53 @@ html,body,.wrap,.head,.card,.camera-panel,.batch-panel,.editor-shell,.drop,.tz-i
   .tz-card-meta { font-size: 7px; letter-spacing: .5px; }
   .tz-card-pattern { font-size: 11px; }
 }
+
+
+/* v3.5.2 card proportions: compact desktop footprint, readable groups, no overflow */
+.tz-payment {
+  width: min(100%, 420px);
+  max-width: 420px;
+}
+.tz-bank-card {
+  width: 100%;
+  max-width: 420px;
+  aspect-ratio: 1.72 / 1;
+  padding: clamp(13px, 2vw, 21px);
+}
+.tz-card-head {
+  grid-template-columns: clamp(40px, 4.8vw, 58px) minmax(0, 1fr) clamp(36px, 4.2vw, 50px);
+}
+.tz-bank-name {
+  font-size: clamp(14px, 1.7vw, 19px);
+  letter-spacing: -.3px;
+}
+.tz-card-number {
+  font-size: clamp(14px, 1.35vw, 18px);
+  letter-spacing: 0;
+  line-height: 1.4;
+  margin-top: clamp(8px, 1.2vw, 11px);
+}
+.tz-card-chip {
+  margin-top: clamp(9px, 1.6vw, 15px);
+}
+.tz-card-meta {
+  margin-top: clamp(8px, 1.2vw, 11px);
+  font-size: 8px;
+  letter-spacing: .7px;
+}
+.tz-card-pattern {
+  opacity: .35;
+  pointer-events: none;
+}
+.tz-actions .tz-btn {
+  flex: 1 1 150px;
+  min-width: 0;
+}
+@media (max-width: 420px) {
+  .tz-bank-card { aspect-ratio: 1.68 / 1; padding: 13px; }
+  .tz-card-head { grid-template-columns: 39px minmax(0,1fr) 35px; gap: 5px; }
+  .tz-bank-name { font-size: clamp(13px, 4vw, 16px); }
+  .tz-card-number { font-size: clamp(13px, 3.8vw, 15px); }
+  .tz-card-meta { font-size: 7px; letter-spacing: .4px; }
+  .tz-actions .tz-btn { flex-basis: 100%; }
+}
