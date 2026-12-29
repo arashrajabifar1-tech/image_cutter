@@ -33,7 +33,7 @@ async function makePng(page, width, height, draw) {
 test('internal regression suite passes and reports the current release', async ({ page }) => {
   await openTestBuild(page);
   const report = await page.locator('#testReport').textContent();
-  expect(report).toContain('Self-test v3.4.0');
+  expect(report).toContain('Self-test v3.5.0');
   expect(report).toContain('حفظ شفافیت خروجی');
   expect(report).toContain('حفظ گوشهٔ انتهایی پس از کوچک‌سازی');
   expect(report).toContain('انتقال خودکار GPU به CPU');
@@ -288,7 +288,7 @@ test('batch UI processes two images and creates a ZIP download', async ({ page }
   await page.locator('#batchRun').click();
   await expect(page.locator('#batchStatus')).toContainText('تمام شد', { timeout: 30000 });
   const download = await downloadPromise;
-  expect(download.suggestedFilename()).toBe('tizandish-image-studio-batch.zip');
+  expect(download.suggestedFilename()).toBe('image-remover-batch.zip');
 });
 
 test('ZIP builder creates valid local-file and end-directory signatures', async ({ page }) => {

@@ -1,0 +1,55 @@
+name: Image Remover CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'api/**'
+      - 'assets/**'
+      - 'sw.js'
+      - 'tests/**'
+      - 'scripts/**'
+      - 'playwright.config.cjs'
+      - '.github/workflows/**'
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: image-remover-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      - name: Validate inline JavaScript and service worker
+        run: node scripts/check-inline-js.mjs
+
+      - name: Run viewpoint API unit tests
+        run: node --test tests/viewpoint-api.test.cjs
+
+      - name: Install the pinned Playwright test runner
+        run: npm install --no-save --no-audit --no-fund @playwright/test@1.56.1
+
+      - name: Install Chromium and system dependencies
+        run: npx playwright install --with-deps chromium
+
+      - name: Run desktop and responsive browser regression suite
+        run: npx playwright test
+
+      - name: Run focused mobile touch and API safety smoke test
+        run: node tests/browser-mobile-smoke.mjs
