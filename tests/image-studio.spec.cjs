@@ -399,7 +399,7 @@ test('desktop, tablet, and mobile layouts keep the support card and number conta
       const card = document.querySelector('.tz-bank-card');
       const number = document.querySelector('.tz-card-number');
       return {
-        columns: getComputedStyle(grid).gridTemplateColumns.trim().split(/\\s+/).length,
+        columns: getComputedStyle(grid).gridTemplateColumns.trim().split(/\s+/).length,
         supportColumn: getComputedStyle(support).gridColumn,
         pageWidth: document.documentElement.scrollWidth,
         viewportWidth: window.innerWidth,
