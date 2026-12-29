@@ -8,6 +8,12 @@ const RATE_WINDOW_MS = 60 * 1000;
 const RATE_LIMIT = 5;
 const rateBuckets = new Map();
 
+function inputError(message) {
+  const error = new Error(message);
+  error.statusCode = 400;
+  return error;
+}
+
 function json(res, status, body) {
   res.statusCode = status;
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
@@ -16,32 +22,27 @@ function json(res, status, body) {
 }
 
 function validatePayload(body) {
-  if (!body || typeof body !== 'object') throw new Error('بدنه درخواست معتبر نیست.');
+  if (!body || typeof body !== 'object') throw inputError('بدنه درخواست معتبر نیست.');
   const imageBase64 = String(body.imageBase64 || '').replace(/^data:image\/[a-zA-Z0-9.+-]+;base64,/, '');
   const mimeType = String(body.mimeType || 'image/png').toLowerCase();
-  if (!['image/png', 'image/jpeg', 'image/webp'].includes(mimeType)) throw new Error('فرمت تصویر پشتیبانی نمی‌شود.');
-  if (!/^[A-Za-z0-9+/]+={0,2}$/.test(imageBase64)) throw new Error('داده تصویر Base64 معتبر نیست.');
+  if (!['image/png', 'image/jpeg', 'image/webp'].includes(mimeType)) throw inputError('فرمت تصویر پشتیبانی نمی‌شود.');
+  if (!/^[A-Za-z0-9+/]+={0,2}$/.test(imageBase64)) throw inputError('داده تصویر Base64 معتبر نیست.');
   const estimatedBytes = Math.floor(imageBase64.length * 3 / 4);
-  if (!estimatedBytes || estimatedBytes > MAX_IMAGE_BYTES) throw new Error('حجم تصویر باید حداکثر ۳ مگابایت باشد.');
+  if (!estimatedBytes || estimatedBytes > MAX_IMAGE_BYTES) throw inputError('حجم تصویر باید حداکثر ۳ مگابایت باشد.');
   const prompt = String(body.prompt || '').trim();
   if (!prompt || prompt.length > MAX_PROMPT_CHARS) throw new Error('پرامپت خالی یا بیش از حد طولانی است.');
   const bytes = Buffer.from(imageBase64, 'base64');
-  if (!bytes.length || bytes.length > MAX_IMAGE_BYTES) throw new Error('حجم تصویر نامعتبر است.');
+  if (!bytes.length || bytes.length > MAX_IMAGE_BYTES) throw inputError('حجم تصویر نامعتبر است.');
   const signatureOk = mimeType === 'image/png'
     ? bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))
     : mimeType === 'image/jpeg'
       ? bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff
       : bytes.length >= 12 && bytes.toString('ascii', 0, 4) === 'RIFF' && bytes.toString('ascii', 8, 12) === 'WEBP';
-  if (!signatureOk) throw new Error('امضای فایل با نوع تصویر اعلام‌شده مطابقت ندارد.');
+  if (!signatureOk) throw inputError('امضای فایل با نوع تصویر اعلام‌شده مطابقت ندارد.');
   return {
     bytes,
     mimeType,
     prompt,
-    angleDegrees: Math.max(-180, Math.min(180, Number(body.angleDegrees) || 0)),
-    direction: String(body.direction || 'right').slice(0, 24),
-    preserveSubject: body.preserveSubject !== false,
-    preserveLighting: body.preserveLighting !== false,
-    preserveAspectRatio: body.preserveAspectRatio !== false
   };
 }
 
@@ -119,7 +120,6 @@ async function handler(req, res) {
     res.setHeader('Allow', 'GET, POST');
     return json(res, 405, { error: 'روش درخواست پشتیبانی نمی‌شود.' });
   }
-  if (!allowRequest(req)) return json(res, 429, { error: 'تعداد درخواست‌ها زیاد است؛ یک دقیقه بعد دوباره تلاش کنید.' });
   const origin = req.headers.origin;
   const host = req.headers.host;
   if (!origin || !host) return json(res, 403, { error: 'درخواست باید از مبدأ مجاز رابط کاربری ارسال شود.' });
@@ -128,6 +128,7 @@ async function handler(req, res) {
     const allow = (process.env.VIEWPOINT_ALLOWED_ORIGINS || '').split(',').map(x => x.trim()).filter(Boolean);
     if (parsed.host !== host && !allow.includes(parsed.origin)) return json(res, 403, { error: 'مبدأ درخواست مجاز نیست.' });
   } catch { return json(res, 403, { error: 'مبدأ درخواست نامعتبر است.' }); }
+  if (!allowRequest(req)) return json(res, 429, { error: 'تعداد درخواست‌ها زیاد است؛ یک دقیقه بعد دوباره تلاش کنید.' });
   if (!process.env.POLLINATIONS_API_KEY || !process.env.POLLINATIONS_IMAGE_MODEL) {
     return json(res, 503, { error: 'API آماده نیست؛ متغیرهای محرمانه POLLINATIONS_API_KEY و POLLINATIONS_IMAGE_MODEL را در Vercel تنظیم کنید.' });
   }
@@ -135,31 +136,33 @@ async function handler(req, res) {
     const payload = validatePayload(req.body);
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 55000);
-    let upstream;
     try {
-      upstream = await fetch(UPSTREAM_URL, {
+      const upstream = await fetch(UPSTREAM_URL, {
         method: 'POST',
         headers: { Authorization: 'Bearer ' + process.env.POLLINATIONS_API_KEY },
         body: buildUpstreamForm(payload, process.env.POLLINATIONS_IMAGE_MODEL),
         signal: controller.signal
       });
-    } finally { clearTimeout(timer); }
-    if (!upstream.ok) {
-      const detail = (await upstream.text()).slice(0, 700);
-      return json(res, upstream.status >= 500 ? 502 : upstream.status, {
-        error: 'ارائه‌دهنده تولید تصویر درخواست را نپذیرفت.',
-        providerStatus: upstream.status,
-        detail
-      });
+      if (!upstream.ok) {
+        const detail = (await upstream.text()).slice(0, 700);
+        return json(res, upstream.status >= 500 ? 502 : upstream.status, {
+          error: 'ارائه‌دهنده تولید تصویر درخواست را نپذیرفت.',
+          providerStatus: upstream.status,
+          detail
+        });
+      }
+      // Keep the timeout active until the response body has been fully read and validated.
+      const image = await parseProviderImage(upstream);
+      res.statusCode = 200;
+      res.setHeader('Content-Type', image.mimeType);
+      res.setHeader('Cache-Control', 'no-store');
+      res.setHeader('X-Tizandish-Provider', 'pollinations');
+      return res.end(image.bytes);
+    } finally {
+      clearTimeout(timer);
     }
-    const image = await parseProviderImage(upstream);
-    res.statusCode = 200;
-    res.setHeader('Content-Type', image.mimeType);
-    res.setHeader('Cache-Control', 'no-store');
-    res.setHeader('X-Tizandish-Provider', 'pollinations');
-    return res.end(image.bytes);
   } catch (error) {
-    const status = /حجم|فرمت|Base64|پرامپت|بدنه/.test(error.message) ? 400 : 502;
+    const status = error.statusCode === 400 ? 400 : 502;
     return json(res, status, { error: error.name === 'AbortError' ? 'زمان پاسخ ارائه‌دهنده تمام شد.' : error.message || 'خطای ناشناخته API.' });
   }
 }
