@@ -30,7 +30,7 @@ function validatePayload(body) {
   const estimatedBytes = Math.floor(imageBase64.length * 3 / 4);
   if (!estimatedBytes || estimatedBytes > MAX_IMAGE_BYTES) throw inputError('حجم تصویر باید حداکثر ۳ مگابایت باشد.');
   const prompt = String(body.prompt || '').trim();
-  if (!prompt || prompt.length > MAX_PROMPT_CHARS) throw new Error('پرامپت خالی یا بیش از حد طولانی است.');
+  if (!prompt || prompt.length > MAX_PROMPT_CHARS) throw inputError('پرامپت خالی یا بیش از حد طولانی است.');
   const bytes = Buffer.from(imageBase64, 'base64');
   if (!bytes.length || bytes.length > MAX_IMAGE_BYTES) throw inputError('حجم تصویر نامعتبر است.');
   const signatureOk = mimeType === 'image/png'
