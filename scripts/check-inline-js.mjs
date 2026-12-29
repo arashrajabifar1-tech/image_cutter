@@ -25,6 +25,9 @@ const required = [
 for (const [label, marker] of required) {
   if (!html.includes(marker)) throw new Error('Missing required guard: ' + label);
 }
+if ((html.match(/mode:'cors',credentials:'omit'/g) || []).length < 3) {
+  throw new Error('All external image/API fetch paths must use CORS without credentials.');
+}
 if (!serviceWorker.includes('staticimgly.com/@imgly/background-removal-data/1.7.0/dist/')) {
   throw new Error('Version-pinned model cache scope is missing.');
 }
