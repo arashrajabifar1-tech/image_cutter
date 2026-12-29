@@ -36,7 +36,7 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Validate inline JavaScript and service worker
+      - name: Validate modular JavaScript, CSS assets and service worker
         run: node scripts/check-inline-js.mjs
 
       - name: Run viewpoint API unit tests

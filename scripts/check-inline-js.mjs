@@ -1,18 +1,36 @@
 import fs from 'node:fs';
+import path from 'node:path';
 import vm from 'node:vm';
 
 const html = fs.readFileSync('index.html', 'utf8');
 const serviceWorker = fs.readFileSync('sw.js', 'utf8');
 const release = '3.5.1';
-const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
-  .filter(([, attrs]) => !/\bsrc\s*=/.test(attrs))
-  .map(([, , body]) => body)
-  .filter(body => body.trim());
-
-if (!scripts.length) throw new Error('No inline JavaScript blocks found.');
-scripts.forEach((source, index) => new vm.Script(source, { filename: 'index.inline-' + (index + 1) + '.js' }));
+const scriptRefs = [...html.matchAll(/<script\b([^>]*)\bsrc=["']([^"']+)["'][^>]*>\s*<\/script>/gi)]
+  .map(([, , src]) => src);
+const inlineScripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
+  .filter(([, attrs, body]) => !/\bsrc\s*=/.test(attrs) && body.trim());
+if (inlineScripts.length) throw new Error('Inline JavaScript must stay out of index.html.');
+if (scriptRefs.length !== 4) throw new Error('Expected four ordered external JavaScript files.');
+const scripts = scriptRefs.map(src => {
+  const file = path.resolve(src);
+  if (!file.startsWith(path.resolve('assets/js') + path.sep) || !fs.existsSync(file)) {
+    throw new Error('Missing or unsafe JavaScript asset: ' + src);
+  }
+  const source = fs.readFileSync(file, 'utf8');
+  new vm.Script(source, { filename: src });
+  return source;
+});
+const cssRefs = [...html.matchAll(/<link\b[^>]*rel=["']stylesheet["'][^>]*href=["']([^"']+)["'][^>]*>/gi)].map(([, href]) => href);
+if (cssRefs.length !== 3) throw new Error('Expected three ordered external CSS layers.');
+for (const href of cssRefs) {
+  const file = path.resolve(href);
+  if (!file.startsWith(path.resolve('assets/css') + path.sep) || !fs.existsSync(file)) {
+    throw new Error('Missing or unsafe CSS asset: ' + href);
+  }
+}
 new vm.Script(serviceWorker, { filename: 'sw.js' });
 
+const source = html + '\n' + scripts.join('\n');
 const required = [
   ['release title', 'Tizandish ' + release],
   ['visible release badge', 'نسخه ' + release],
@@ -23,9 +41,9 @@ const required = [
   ['AI input memory limit', 'AI_MAX=1600']
 ];
 for (const [label, marker] of required) {
-  if (!html.includes(marker)) throw new Error('Missing required guard: ' + label);
+  if (!source.includes(marker)) throw new Error('Missing required guard: ' + label);
 }
-if ((html.match(/mode:'cors',credentials:'omit'/g) || []).length < 3) {
+if ((source.match(/mode:'cors',credentials:'omit'/g) || []).length < 3) {
   throw new Error('All external image/API fetch paths must use CORS without credentials.');
 }
 if (!serviceWorker.includes('staticimgly.com/@imgly/background-removal-data/1.7.0/dist/')) {
@@ -34,4 +52,4 @@ if (!serviceWorker.includes('staticimgly.com/@imgly/background-removal-data/1.7.
 if (!serviceWorker.includes('tizandish-ai-models-')) {
   throw new Error('AI model cache namespace is missing.');
 }
-console.log('PASS syntax: ' + scripts.length + ' inline scripts + service worker; release ' + release);
+console.log('PASS syntax: ' + scripts.length + ' external JS files + service worker; ' + cssRefs.length + ' CSS layers; release ' + release);

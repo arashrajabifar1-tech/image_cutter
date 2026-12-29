@@ -334,3 +334,52 @@ test('external HTTPS viewpoint status is checked through CORS', async ({ page })
   expect(configured).toBe(true);
   expect(await page.evaluate(() => window.__BG_VIEWPOINT__.getApiState().configured)).toBe(true);
 });
+
+
+test('loads all extracted frontend assets without inline code or failed requests', async ({ page }) => {
+  const assetResponses = [];
+  const failed = [];
+  page.on('response', response => {
+    if (response.url().includes('/assets/')) {
+      assetResponses.push({
+        url: response.url(),
+        status: response.status(),
+        contentType: response.headers()['content-type'] || ''
+      });
+    }
+  });
+  page.on('requestfailed', request => {
+    if (request.url().includes('/assets/')) failed.push(request.url() + ': ' + request.failure()?.errorText);
+  });
+
+  await page.goto('/?selftest=1');
+  await page.waitForFunction(() => !!window.__BG_SELFTEST_PROMISE__);
+  await page.evaluate(() => window.__BG_SELFTEST_PROMISE__);
+  await page.waitForFunction(() => !!window.__BG_API__ && !!window.__BG_VIEWPOINT__);
+  const structure = await page.evaluate(() => ({
+    scripts: [...document.querySelectorAll('script[src]')].map(node => new URL(node.src).pathname).filter(path => path.startsWith('/assets/js/')),
+    styles: [...document.querySelectorAll('link[rel="stylesheet"]')].map(node => new URL(node.href).pathname),
+    inlineScripts: document.querySelectorAll('script:not([src])').length,
+    inlineStyles: document.querySelectorAll('style').length,
+    editorApi: typeof window.__BG_API__.loadFile,
+    theme: document.documentElement.dataset.theme
+  }));
+  expect(structure.scripts).toEqual([
+    '/assets/js/app.js',
+    '/assets/js/share.js',
+    '/assets/js/scroll-progress.js',
+    '/assets/js/theme.js'
+  ]);
+  expect(structure.styles).toEqual([
+    '/assets/css/base.css',
+    '/assets/css/components.css',
+    '/assets/css/theme.css'
+  ]);
+  expect(structure.inlineScripts).toBe(0);
+  expect(structure.inlineStyles).toBe(0);
+  expect(structure.editorApi).toBe('function');
+  expect(assetResponses).toHaveLength(7);
+  expect(assetResponses.every(item => item.status === 200), JSON.stringify(assetResponses)).toBe(true);
+  expect(assetResponses.filter(item => item.url.endsWith('.css')).every(item => item.contentType.includes('text/css'))).toBe(true);
+  expect(failed).toEqual([]);
+});

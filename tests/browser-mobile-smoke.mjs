@@ -16,7 +16,7 @@ const server = http.createServer((req, res) => {
     res.writeHead(404); return res.end('Not found');
   }
   const ext = path.extname(full);
-  res.setHeader('Content-Type', ext === '.html' ? 'text/html; charset=utf-8' : ext === '.js' ? 'text/javascript' : 'application/octet-stream');
+  res.setHeader('Content-Type', ext === '.html' ? 'text/html; charset=utf-8' : ext === '.js' ? 'text/javascript; charset=utf-8' : ext === '.css' ? 'text/css; charset=utf-8' : ext === '.svg' ? 'image/svg+xml' : 'application/octet-stream');
   fs.createReadStream(full).pipe(res);
 });
 await new Promise(resolve => server.listen(4173, '127.0.0.1', resolve));
