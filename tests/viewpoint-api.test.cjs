@@ -84,11 +84,14 @@ test('applies a per-instance request rate limit', () => {
 });
 
 test('rejects a valid base64 body with a mismatched file signature as a client error', () => {
-  const error = assert.throws(() => api.validatePayload({
+  assert.throws(() => api.validatePayload({
     ...valid,
     imageBase64: Buffer.from('not-an-image').toString('base64')
-  }), /امضای فایل/);
-  assert.equal(error.statusCode, 400);
+  }), error => {
+    assert.match(error.message, /امضای فایل/);
+    assert.equal(error.statusCode, 400);
+    return true;
+  });
 });
 
 test('runs the server handler end-to-end with a mocked Pollinations JSON image response', async (t) => {
