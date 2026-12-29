@@ -7,14 +7,11 @@ const valid = {
   imageBase64: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/9ioAAAAASUVORK5CYII=',
   mimeType: 'image/png',
   prompt: 'Preserve the same subject; change viewpoint slightly.',
-  angleDegrees: 30,
-  direction: 'right'
 };
 
 test('accepts a valid bounded image payload', () => {
   const result = api.validatePayload(valid);
   assert.equal(result.mimeType, 'image/png');
-  assert.equal(result.angleDegrees, 30);
   assert.deepEqual([...result.bytes.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10]);
 });
 
