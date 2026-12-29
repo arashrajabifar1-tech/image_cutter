@@ -420,3 +420,53 @@ test('desktop, tablet, and mobile layouts keep the support card and number conta
     if (width <= 420) expect(layout.numberFontSize).toBeLessThanOrEqual(16);
   }
 });
+
+
+test('support actions copy the bank-card number, copy the site URL, and share correctly', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.__clipboardWrites = [];
+    window.__shareCalls = [];
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: async value => { window.__clipboardWrites.push(value); } }
+    });
+    Object.defineProperty(navigator, 'share', {
+      configurable: true,
+      value: async value => { window.__shareCalls.push(value); }
+    });
+  });
+  await page.goto('/');
+  const expectedUrl = await page.evaluate(() => location.href.split('#')[0]);
+
+  await page.locator('#tz-card-copy-btn').click();
+  await expect.poll(() => page.evaluate(() => window.__clipboardWrites[0])).toBe('5022291550133340');
+  await expect(page.locator('#tz-share-status')).toContainText('شماره کارت ۱۶ رقمی کپی شد');
+
+  await page.locator('#tz-copy-btn').click();
+  await expect.poll(() => page.evaluate(() => window.__clipboardWrites[1])).toBe(expectedUrl);
+  await expect(page.locator('#tz-share-status')).toContainText('لینک سایت کپی شد');
+
+  await page.locator('#tz-share-btn').click();
+  await expect.poll(() => page.evaluate(() => window.__shareCalls.length)).toBe(1);
+  const share = await page.evaluate(() => window.__shareCalls[0]);
+  expect(share.url).toBe(expectedUrl);
+  expect(share.title).toContain('تیزاندیش');
+  await expect(page.locator('#tz-share-status')).toContainText('ممنون از معرفی ابزار');
+});
+
+test('share button falls back to copying the URL when the Web Share API is unavailable', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.__clipboardWrites = [];
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: async value => { window.__clipboardWrites.push(value); } }
+    });
+    Object.defineProperty(navigator, 'share', { configurable: true, value: undefined });
+  });
+  await page.goto('/');
+  const expectedUrl = await page.evaluate(() => location.href.split('#')[0]);
+  await page.locator('#tz-share-btn').click();
+  await expect.poll(() => page.evaluate(() => window.__clipboardWrites.length)).toBe(1);
+  expect(await page.evaluate(() => window.__clipboardWrites[0])).toBe(expectedUrl);
+  await expect(page.locator('#tz-share-status')).toContainText('لینک سایت کپی شد');
+});
