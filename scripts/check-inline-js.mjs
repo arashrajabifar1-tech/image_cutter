@@ -5,6 +5,8 @@ import vm from 'node:vm';
 const html = fs.readFileSync('index.html', 'utf8');
 const serviceWorker = fs.readFileSync('sw.js', 'utf8');
 const release = '3.5.1';
+const faviconHref = html.match(/<link[^>]*rel=["']icon["'][^>]*href=["']([^"']+)["']/i)?.[1];
+if (!faviconHref || !fs.existsSync(path.resolve(faviconHref))) throw new Error('Missing local SVG favicon asset.');
 const scriptRefs = [...html.matchAll(/<script\b([^>]*)\bsrc=["']([^"']+)["'][^>]*>\s*<\/script>/gi)]
   .map(([, , src]) => src);
 const inlineScripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
